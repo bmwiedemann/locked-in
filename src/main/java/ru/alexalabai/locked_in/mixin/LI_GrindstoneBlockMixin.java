@@ -17,7 +17,6 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import ru.crystallized_dreams.interdimensionallib.common.ItemUtils;
 import ru.alexalabai.locked_in.LockedIn;
 
 @SuppressWarnings("unused")
@@ -47,7 +46,9 @@ public abstract class LI_GrindstoneBlockMixin extends Block {
             cleanKey.remove(LockedIn.COPIED);
             cleanKey.remove(LockedIn.KEY_ID);
             processItem$locked_in(world, pos, player, stack);
-            ItemUtils.tryToInsertStack(player, cleanKey);
+            if (!player.getInventory().insertStack(cleanKey)) {
+                player.dropItem(cleanKey, false);
+            }
         }
         return ItemActionResult.CONSUME;
     }

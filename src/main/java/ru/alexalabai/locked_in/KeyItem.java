@@ -3,6 +3,7 @@ package ru.alexalabai.locked_in;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
@@ -16,7 +17,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import ru.crystallized_dreams.interdimensionallib.common.ItemUtils;
+import net.minecraft.registry.RegistryKeys;
 import ru.crystallized_dreams.interdimensionallib.item.ItemWithHint;
 import ru.alexalabai.locked_in.cca.IKeyStorageComponent;
 import ru.alexalabai.locked_in.cca.ModCCA;
@@ -49,8 +50,9 @@ public class KeyItem extends ItemWithHint {
                 String curId=ctx.getStack().getOrDefault(LockedIn.KEY_ID,"");
                 if(curId.equals("master")) return ActionResult.FAIL;
                 boolean isPicklock=curId.equals("lockpick");
-                boolean isUnbreachable= ItemUtils.hasEnchantmentLevel(ctx.getStack(),world,LockedIn.LOCK_UNBREACHABLE);
-                boolean isUnbreakable=ItemUtils.hasEnchantmentLevel(ctx.getStack(),world,LockedIn.LOCK_UNBREAKABLE);
+                var enchantmentRegistry = world.getRegistryManager().getWrapperOrThrow(RegistryKeys.ENCHANTMENT);
+                boolean isUnbreachable = EnchantmentHelper.getLevel(enchantmentRegistry.getOrThrow(LockedIn.LOCK_UNBREACHABLE), ctx.getStack()) > 0;
+                boolean isUnbreakable = EnchantmentHelper.getLevel(enchantmentRegistry.getOrThrow(LockedIn.LOCK_UNBREAKABLE), ctx.getStack()) > 0;
                 BlockEntity blockEntity=world.getBlockEntity(pos);
                 if(blockEntity==null) return super.useOnBlock(ctx);
                 NbtCompound nbt=blockEntity.createNbt(world.getRegistryManager());
@@ -113,4 +115,3 @@ public class KeyItem extends ItemWithHint {
         }
     }
 }
-
